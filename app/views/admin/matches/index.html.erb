@@ -1,0 +1,81 @@
+<% content_for :page_title, "Admin · Matches" %>
+<h1 class="h3 mb-3">Admin: Matches</h1>
+<p class="text-muted">Set kickoff times, scores, and (for knockout matches that need ET/pens) the winning team.</p>
+
+<% Match::STAGES.keys.map(&:to_s).each do |stage| %>
+  <% matches = @matches_by_stage[stage] || [] %>
+  <% next if matches.empty? %>
+  <h2 class="h5 mt-4"><%= Match::STAGE_NAMES[stage] %></h2>
+  <% matches.each do |match| %>
+    <div class="card mb-2" id="match-<%= match.id %>">
+      <div class="card-body">
+        <div class="fw-bold mb-2"><%= match.label %></div>
+        <%= form_with url: admin_match_path(match), method: :patch, local: true do |f| %>
+          <div class="row g-2 align-items-center">
+            <% if match.group? %>
+              <div class="col-md-3">
+                <label class="form-label small mb-0">Home / Away</label>
+                <div class="form-control-plaintext">
+                  <%= match.home_team&.display_name || match.home_source %>
+                  vs
+                  <%= match.away_team&.display_name || match.away_source %>
+                </div>
+              </div>
+            <% else %>
+              <div class="col-md-2">
+                <label class="form-label small mb-0">Home team</label>
+                <%= select_tag "match[home_team_id]",
+                      options_from_collection_for_select(Team.order(:name), :id, :name, match.home_team_id),
+                      include_blank: match.home_source || "TBD",
+                      class: "form-select form-select-sm" %>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small mb-0">Away team</label>
+                <%= select_tag "match[away_team_id]",
+                      options_from_collection_for_select(Team.order(:name), :id, :name, match.away_team_id),
+                      include_blank: match.away_source || "TBD",
+                      class: "form-select form-select-sm" %>
+              </div>
+            <% end %>
+            <div class="col-md-2">
+              <label class="form-label small mb-0">Kickoff (UTC)</label>
+              <%= datetime_local_field_tag "match[kickoff_at]",
+                    match.kickoff_at&.utc&.strftime("%Y-%m-%dT%H:%M"),
+                    class: "form-control form-control-sm" %>
+            </div>
+            <div class="col-md-1">
+              <label class="form-label small mb-0">Home</label>
+              <%= number_field_tag "match[home_score]", match.home_score, class: "form-control form-control-sm", min: 0 %>
+            </div>
+            <div class="col-md-1">
+              <label class="form-label small mb-0">Away</label>
+              <%= number_field_tag "match[away_score]", match.away_score, class: "form-control form-control-sm", min: 0 %>
+            </div>
+            <% unless match.group? %>
+              <div class="col-md-2">
+                <label class="form-label small mb-0">Winner (if tied at 90)</label>
+                <%= select_tag "match[winner_team_id]",
+                      options_for_select([
+                        [match.home_team&.name, match.home_team_id],
+                        [match.away_team&.name, match.away_team_id]
+                      ].reject { |opt| opt[1].nil? }, match.winner_team_id),
+                      include_blank: "auto from score",
+                      class: "form-select form-select-sm" %>
+              </div>
+            <% end %>
+            <div class="col-md-1">
+              <label class="form-label small mb-0">Finished</label>
+              <div class="form-check">
+                <%= hidden_field_tag "match[finished]", "0" %>
+                <%= check_box_tag "match[finished]", "1", match.finished, class: "form-check-input" %>
+              </div>
+            </div>
+            <div class="col-md-1 text-end">
+              <%= submit_tag "Save", class: "btn btn-sm btn-primary" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

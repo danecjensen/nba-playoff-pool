@@ -1,50 +1,22 @@
 RailsAdmin.config do |config|
-  ## == Naming ==
-  config.main_app_name = "Sports Pals"
-
-  ### Popular gems integration
-
-  ## == Devise ==
-  # config.authenticate_with do
-  #   warden.authenticate! scope: :user
-  # end
-  # config.current_user_method(&:current_user)
-
-  ## == CancanCan ==
-  # config.authorize_with :cancancan
-
-  ## == Pundit ==
-  # config.authorize_with :pundit
-
-  ## == PaperTrail ==
-  # config.audit_with :paper_trail, 'User', 'PaperTrail::Version' # PaperTrail >= 3.0.0
-
-  ### More at https://github.com/sferik/rails_admin/wiki/Base-configuration
-
-  ## == Gravatar integration ==
-  ## To disable Gravatar integration in Navigation Bar set to false
-  # config.show_gravatar = true
+  config.main_app_name = "World Cup Pool 2026"
 
   config.actions do
-    dashboard                     # mandatory
-    index                         # mandatory
+    dashboard
+    index
     new do
-      only %w[Matchup Pick]
+      only %w[Team Match Pick]
     end
     export
     bulk_delete
     show
     edit do
-      only %w[User Matchup Pick]
+      only %w[User Team Match Pick]
     end
     delete do
-      only %w[Matchup]
+      only %w[Team Match Pick]
     end
     show_in_app
-
-    ## With an audit adapter, you can add:
-    # history_index
-    # history_show
   end
 
   config.model "User" do
@@ -62,15 +34,43 @@ RailsAdmin.config do |config|
     end
   end
 
-  config.model "Matchup" do
+  config.model "Team" do
     list do
       field :id
-      field :sport
-      field :year
-      field :title
+      field :code
+      field :name
+      field :group_letter
+      field :group_position
+      field :flag_emoji
+      field :confederation
+    end
+  end
+
+  config.model "Match" do
+    list do
+      field :id
+      field :stage
+      field :slot
+      field :group_letter
+      field :home_team
+      field :away_team
+      field :home_score
+      field :away_score
+      field :finished
     end
     edit do
-      exclude_fields :picks
+      field :stage
+      field :slot
+      field :group_letter
+      field :home_team
+      field :away_team
+      field :home_source
+      field :away_source
+      field :kickoff_at
+      field :home_score
+      field :away_score
+      field :winner_team
+      field :finished
     end
   end
 
@@ -79,27 +79,10 @@ RailsAdmin.config do |config|
       exclude_fields :created_at, :updated_at
     end
     edit do
-      field :user do
-        read_only do
-          bindings[:object].persisted?
-        end
-      end
-      field :matchup do
-        read_only do
-          bindings[:object].persisted?
-        end
-      end
-      field :winner_is_favorite do
-        read_only do
-          bindings[:object].persisted?
-        end
-      end
-      field :num_games do
-        read_only do
-          bindings[:object].persisted?
-        end
-      end
-      field :penalty
+      field :user
+      field :match
+      field :predicted_result
+      field :predicted_team
     end
   end
 end

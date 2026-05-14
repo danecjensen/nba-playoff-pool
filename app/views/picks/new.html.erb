@@ -1,28 +1,76 @@
-<div class="alert alert-primary" role="alert">
-  You can submit and change your picks up until the start of each series.
-</div>
+<% content_for :page_title, "Picks – #{Match::STAGE_NAMES[@stage]}" %>
+<h1 class="h3 mb-3"><%= Match::STAGE_NAMES[@stage] %> picks</h1>
 
-<%= form_with model: Pick.new do |form| %>
-  <div class="row">
-    <% @matchups.each do |matchup| %>
-      <% pick = @picks[matchup.id] %>
-      <div class='col-lg-6' style='padding-bottom: 20px'>
-        <div class="card">
-          <div class="card-body">
-            <h5 class="card-title"><%= "#{matchup.favorite.full_name} vs. #{matchup.underdog.full_name}" %></h5>
-            <h6 class="card-subtitle mb-2 text-muted">Starts <%= matchup.starts_at_pretty %></h6>
-            <p class="card-text">
-              <%= form.fields_for :matchup, index: matchup.id do |matchup_form| %>
-                <%= matchup_form.select :result, matchup.possible_results, {selected: pick&.code, prompt: 'Select a result'}, {class: 'form-select'} %>
+<% if @locked %>
+  <div class="alert alert-warning">These picks are locked.</div>
+<% end %>
+
+<%= form_with url: picks_path, method: :post, local: true do %>
+  <%= hidden_field_tag :stage, @stage %>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Match</th>
+        <th>Kickoff</th>
+        <th>Your pick</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @matches.each do |match| %>
+        <% pick = @picks_by_match_id[match.id] %>
+        <tr>
+          <td>
+            <strong><%= match.label %></strong>
+          </td>
+          <td><small class="text-muted"><%= match.kickoff_pretty %></small></td>
+          <td>
+            <% if match.group? %>
+              <% choices = [["Home win (#{match.home_team&.name || "TBD"})", "home_win"],
+                             ["Draw", "draw"],
+                             ["Away win (#{match.away_team&.name || "TBD"})", "away_win"]] %>
+              <% choices.each do |label, value| %>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio"
+                         name="picks[<%= match.id %>][predicted_result]"
+                         id="picks-<%= match.id %>-<%= value %>"
+                         value="<%= value %>"
+                         <%= "checked" if pick&.predicted_result == value %>
+                         <%= "disabled" if @locked %>>
+                  <label class="form-check-label" for="picks-<%= match.id %>-<%= value %>">
+                    <%= label %>
+                  </label>
+                </div>
               <% end %>
-            </p>
-          </div>
-        </div>
-      </div>
-    <% end %>
-    <br>
-  </div>
-  <div class="mb-5">
-    <%= form.submit "Save Picks", class: "btn btn-primary" %>
-  </div>
+            <% else %>
+              <% options = [match.home_team, match.away_team].compact %>
+              <% if options.empty? %>
+                <em class="text-muted">Teams not yet determined</em>
+              <% else %>
+                <% options.each do |team| %>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio"
+                           name="picks[<%= match.id %>][predicted_team_id]"
+                           id="picks-<%= match.id %>-<%= team.id %>"
+                           value="<%= team.id %>"
+                           <%= "checked" if pick&.predicted_team_id == team.id %>
+                           <%= "disabled" if @locked %>>
+                    <label class="form-check-label" for="picks-<%= match.id %>-<%= team.id %>">
+                      <%= team.display_name %> wins
+                    </label>
+                  </div>
+                <% end %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% unless @locked %>
+    <div class="d-flex gap-2">
+      <%= submit_tag "Save picks", class: "btn btn-primary" %>
+      <%= link_to "Back", picks_path, class: "btn btn-outline-secondary" %>
+    </div>
+  <% end %>
 <% end %>

@@ -1,26 +1,46 @@
-# README
+# World Cup Pool 2026
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A Rails pool for the 2026 FIFA World Cup. Players pick W/L/T for every group-stage match, then fill out the full knockout bracket once group stage ends.
 
-Initial commit generated with `rails new nba-playoff-pool --database=postgresql`
+## Scoring
 
-Things you may want to cover:
+| Stage           | Points / correct pick |
+|-----------------|-----------------------|
+| Group stage     | 1                     |
+| Round of 32     | 2                     |
+| Round of 16     | 3                     |
+| Quarter-finals  | 4                     |
+| Semi-finals     | 5                     |
+| Final           | 6                     |
 
-* Ruby version
+## Pick deadlines
 
-* System dependencies
+- **Group stage**: locks at the kickoff of the first group game.
+- **Each knockout round**: locks at the kickoff of that round's first game.
 
-* Configuration
+After the group stage ends, players fill in their entire 5-round bracket up front.
 
-* Database creation
+## Setup
 
-* Database initialization
+Ruby 2.7.8, Rails 6.1, Postgres.
 
-* How to run the test suite
+```sh
+bundle install
+yarn install
+bin/rails db:create db:migrate db:seed
+bin/rails server
+```
 
-* Services (job queues, cache servers, search engines, etc.)
+The seed file loads all 48 teams from the Dec 2025 draw, generates 72 group-stage fixtures, and creates the 31 knockout slots. Admins set kickoff times and enter results via `/admin/matches` (or `/rails_admin`).
 
-* Deployment instructions
+## Promoting a user to admin
 
-* ...
+```sh
+bin/rails runner 'User.find_by!(email: "you@example.com").update!(admin: true)'
+```
+
+## Tests
+
+```sh
+bundle exec rspec
+```

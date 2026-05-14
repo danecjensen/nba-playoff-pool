@@ -1,41 +1,31 @@
 <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#">Sports Pals</a>
+    <%= link_to "World Cup Pool 2026", root_path, class: "navbar-brand" %>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <% current = controller_name == 'standings' %>
-          <%= link_to('Standings', CurrentSeason.path, class: class_names(:'nav-link', active: current), aria_current: (current ? :page : nil)) %>
+          <%= link_to "Standings", standings_path, class: class_names("nav-link", active: controller_name == "standings") %>
         </li>
-
-        <li class="nav-item">
-          <% current = controller_name == 'picks' %>
-          <%= link_to('My Picks', '/picks', class: class_names(:'nav-link', active: current), aria_current: (current ? :page : nil)) %>
-        </li>
-
-        <% if @past_seasons.present? %>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              Past Seasons
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-              <%= render partial: 'navbar/past_season_sport', collection: @past_seasons, as: :sport_years, spacer_template: 'navbar/dropdown_divider' %>
-            </ul>
+        <% if user_signed_in? %>
+          <li class="nav-item">
+            <%= link_to "My Picks", picks_path, class: class_names("nav-link", active: controller_name == "picks") %>
+          </li>
+        <% end %>
+        <% if current_user&.admin? %>
+          <li class="nav-item">
+            <%= link_to "Admin Matches", admin_matches_path, class: class_names("nav-link", active: controller_path == "admin/matches") %>
+          </li>
+          <li class="nav-item">
+            <%= link_to "Rails Admin", "/rails_admin", class: "nav-link" %>
           </li>
         <% end %>
       </ul>
       <ul class="navbar-nav mb-2 mb-lg-0">
-        <% if current_user&.admin %>
-          <%= link_to('Admin', '/admin', class: :'nav-link') %>
-        <% end %>
-        <% if CurrentSeason.sport == :nba %>
-          <%= link_to("Schedules \u2197", 'https://taargus.taarg.us/nba/', class: :'nav-link', target: :_blank) %>
-        <% end %>
-        <%= render 'devise/menu/registration_items' %>
-        <%= render 'devise/menu/login_items' %>
+        <%= render "devise/menu/registration_items" %>
+        <%= render "devise/menu/login_items" %>
       </ul>
     </div>
   </div>

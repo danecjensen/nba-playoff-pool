@@ -1,81 +1,53 @@
 require "rails_helper"
 
 RSpec.describe Pick, type: :model do
-  describe "#scoring_index" do
-    subject { pick.scoring_index }
+  let(:user) { create(:user) }
 
-    context "with a seven-game series" do
-      let(:matchup) { create :matchup, :seven_games }
+  describe "group picks" do
+    let(:match) { create(:match, home_score: 2, away_score: 1, finished: true) }
 
-      context "with the favorite as winner" do
-        let(:pick) { create :pick, matchup: matchup, winner_is_favorite: true, num_games: num_games }
-
-        [
-          [4, 0],
-          [5, 1],
-          [6, 2],
-          [7, 3]
-        ].each do |ng, i|
-          context "in #{ng} games" do
-            let(:num_games) { ng }
-
-            it { is_expected.to eql i }
-          end
-        end
-      end
-
-      context "with the underdog as winner" do
-        let(:pick) { create :pick, matchup: matchup, winner_is_favorite: false, num_games: num_games }
-
-        [
-          [4, 7],
-          [5, 6],
-          [6, 5],
-          [7, 4]
-        ].each do |ng, i|
-          context "in #{ng} games" do
-            let(:num_games) { ng }
-
-            it { is_expected.to eql i }
-          end
-        end
-      end
+    it "awards 1 point for a correct home_win pick" do
+      pick = Pick.create!(user: user, match: match, predicted_result: :home_win)
+      expect(pick.correct?).to be true
+      expect(pick.points).to eq(1)
     end
 
-    context "with a five-game series" do
-      let(:matchup) { create :matchup, :five_games }
+    it "awards 0 points for a wrong pick" do
+      pick = Pick.create!(user: user, match: match, predicted_result: :draw)
+      expect(pick.correct?).to be false
+      expect(pick.points).to eq(0)
+    end
 
-      context "with the favorite as winner" do
-        let(:pick) { create :pick, matchup: matchup, winner_is_favorite: true, num_games: num_games }
+    it "rejects a predicted_team for a group pick" do
+      pick = Pick.new(user: user, match: match, predicted_result: :draw, predicted_team: match.home_team)
+      expect(pick).not_to be_valid
+    end
+  end
 
-        [
-          [3, 0],
-          [4, 1],
-          [5, 2]
-        ].each do |ng, i|
-          context "in #{ng} games" do
-            let(:num_games) { ng }
+  describe "knockout picks" do
+    let(:match) { create(:knockout_match) }
 
-            it { is_expected.to eql i }
-          end
-        end
-      end
+    it "awards stage points when the predicted team wins" do
+      match.update!(home_score: 1, away_score: 0, winner_team: match.home_team, finished: true)
+      pick = Pick.create!(user: user, match: match, predicted_team: match.home_team)
+      expect(pick.points).to eq(2)
+    end
 
-      context "with the underdog as winner" do
-        let(:pick) { create :pick, matchup: matchup, winner_is_favorite: false, num_games: num_games }
+    it "awards 0 when the predicted team loses" do
+      match.update!(home_score: 0, away_score: 1, winner_team: match.away_team, finished: true)
+      pick = Pick.create!(user: user, match: match, predicted_team: match.home_team)
+      expect(pick.points).to eq(0)
+    end
 
-        [
-          [3, 5],
-          [4, 4],
-          [5, 3]
-        ].each do |ng, i|
-          context "in #{ng} games" do
-            let(:num_games) { ng }
+    it "rejects a predicted_team that isn't in the match" do
+      other = create(:team, code: "ZZZ", name: "Other", group_letter: "L", group_position: 4)
+      pick = Pick.new(user: user, match: match, predicted_team: other)
+      expect(pick).not_to be_valid
+    end
 
-            it { is_expected.to eql i }
-          end
-        end
-      end
+    it "rejects a predicted_result for a knockout pick" do
+      pick = Pick.new(user: user, match: match, predicted_result: :draw)
+      expect(pick).not_to be_valid
     end
   end
 end
