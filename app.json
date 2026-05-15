@@ -1,0 +1,55 @@
+{
+  "name": "World Cup Pool 2026",
+  "description": "A Rails pool for the 2026 FIFA World Cup with W/L/T group picks and a full knockout bracket.",
+  "repository": "https://github.com/danecjensen/world-cup-pool",
+  "keywords": ["rails", "world-cup", "soccer", "pool"],
+  "stack": "heroku-24",
+  "buildpacks": [
+    {"url": "heroku/nodejs"},
+    {"url": "heroku/ruby"}
+  ],
+  "addons": [
+    {
+      "plan": "heroku-postgresql:essential-0"
+    }
+  ],
+  "env": {
+    "RAILS_ENV": {
+      "value": "production"
+    },
+    "RACK_ENV": {
+      "value": "production"
+    },
+    "RAILS_LOG_TO_STDOUT": {
+      "value": "enabled"
+    },
+    "RAILS_SERVE_STATIC_FILES": {
+      "value": "enabled"
+    },
+    "NODE_OPTIONS": {
+      "description": "Required because Webpacker 5 was built against OpenSSL 1.x; Node 18+ uses OpenSSL 3.",
+      "value": "--openssl-legacy-provider"
+    },
+    "RAILS_MASTER_KEY": {
+      "description": "Master key for decrypting config/credentials.yml.enc. Generate with `bin/rails credentials:edit`.",
+      "required": true
+    },
+    "APP_HOST": {
+      "description": "Public hostname (e.g. world-cup-pool.example.com). Used for mailer URLs.",
+      "required": false
+    },
+    "POSTMARK_API_TOKEN": {
+      "description": "Postmark API token for sending password-reset emails.",
+      "required": false
+    }
+  },
+  "scripts": {
+    "postdeploy": "bundle exec rails db:seed"
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  }
+}

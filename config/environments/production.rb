@@ -48,6 +48,10 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
 
+  # Allow any *.herokuapp.com host plus the explicit APP_HOST if set.
+  config.hosts << /\A[a-z0-9-]+\.herokuapp\.com\z/
+  config.hosts << ENV["APP_HOST"] if ENV["APP_HOST"].present?
+
   # Include generic and useful information about system operation, but avoid logging too much
   # information to avoid inadvertent exposure of personally identifiable information (PII).
   config.log_level = :info
@@ -68,7 +72,7 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  config.action_mailer.default_url_options = {host: "www.sportspals.fun"}
+  config.action_mailer.default_url_options = {host: ENV.fetch("APP_HOST", "world-cup-pool-2026.herokuapp.com")}
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

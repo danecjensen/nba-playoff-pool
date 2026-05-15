@@ -23,7 +23,7 @@ default: &default
 
 development:
   <<: *default
-  database: nba_playoff_pool_development
+  database: world_cup_pool_development
 
   # The specified database role being used to connect to postgres.
   # To create additional roles in postgres see `$ createuser --help`.
@@ -57,7 +57,7 @@ development:
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: nba_playoff_pool_test
+  database: world_cup_pool_test
   username: <%= ENV['POSTGRES_USERNAME'] || "" %>
   password: <%= ENV['POSTGRES_PASSWORD'] || "" %>
   host: <%= ENV['POSTGRES_HOST'] || "" %>
@@ -84,6 +84,4 @@ test:
 #
 production:
   <<: *default
-  database: nba_playoff_pool_production
-  username: nba_playoff_pool
-  password: <%= ENV['NBA_PLAYOFF_POOL_DATABASE_PASSWORD'] %>
+  url: <%= ENV["DATABASE_URL"] %>
